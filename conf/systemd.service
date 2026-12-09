@@ -17,7 +17,8 @@ NoNewPrivileges=yes
 PrivateTmp=yes
 PrivateDevices=yes
 ProtectSystem=full
-ProtectHome=yes
+# data_dir lives under /home/yunohost.app — ProtectHome would block it
+ReadWritePaths=__DATA_DIR__
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes
