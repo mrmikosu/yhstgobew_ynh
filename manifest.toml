@@ -1,0 +1,96 @@
+#:schema https://raw.githubusercontent.com/YunoHost/apps/master/schemas/manifest.v2.schema.json
+
+packaging_format = 2
+
+id = "mappenwerk"
+name = "Mappenwerk"
+description.en = "Job application portfolio with QR print cards and proof tracking"
+description.de = "Bewerbungsmappe mit QR-Druckkarten und Nachweisverwaltung"
+description.fr = "Portfolio de candidature avec cartes QR et suivi des justificatifs"
+
+version = "0.1.0~ynh1"
+
+maintainers = ["mrmikosu"]
+
+[upstream]
+license = "LicenseRef-Proprietary"
+website = "https://github.com/mrmikosu/go-mappe"
+code = "https://github.com/mrmikosu/go-mappe"
+admindoc = "https://github.com/mrmikosu/yhstgobew_ynh/blob/main/doc/ADMIN.md"
+userdoc = "https://github.com/mrmikosu/yhstgobew_ynh/blob/main/doc/DESCRIPTION.md"
+
+[integration]
+yunohost = ">= 12.1.17"
+helpers_version = "2.1"
+architectures = ["amd64", "arm64"]
+multi_instance = true
+
+ldap = false
+sso = false
+
+disk = "200M"
+ram.build = "1G"
+ram.runtime = "150M"
+
+[install]
+    [install.domain]
+    type = "domain"
+    help.en = "Use a dedicated subdomain. Mappenwerk must run at the domain root (no subpath)."
+    help.de = "Eigene Subdomain verwenden. Mappenwerk muss an der Domainwurzel laufen (kein Unterpfad)."
+
+    [install.init_main_permission]
+    help.en = "Keep visitors allowed so recruiters can open public /m and QR links without a YunoHost account."
+    help.de = "Besucher erlauben, damit Recruiter öffentliche /m- und QR-Links ohne YunoHost-Konto öffnen können."
+    type = "group"
+    default = "visitors"
+
+    [install.admin_email]
+    ask.en = "Admin login email"
+    ask.de = "Admin-Login-E-Mail"
+    help.en = "Creates the first Mappenwerk admin account."
+    help.de = "Legt das erste Mappenwerk-Admin-Konto an."
+    type = "email"
+    example = "admin@example.com"
+
+    [install.admin_password]
+    ask.en = "Admin password"
+    ask.de = "Admin-Passwort"
+    help.en = "Must be 16–72 characters. Not stored in YunoHost settings — only hashed in the app database."
+    help.de = "Muss 16–72 Zeichen lang sein. Wird nicht in YunoHost-Settings gespeichert — nur gehasht in der App-Datenbank."
+    type = "password"
+
+    [install.admin_name]
+    ask.en = "Admin display name"
+    ask.de = "Anzeigename des Admins"
+    type = "string"
+    default = "Admin"
+    example = "Michael"
+
+[resources]
+    [resources.sources.main]
+    url = "https://github.com/mrmikosu/go-mappe/archive/6c7920a48482f6327d0fc564039fcf50d83c10c3.tar.gz"
+    sha256 = "22daf6a09e796a6636ecfa605bf1e004bd81c3c7d9886a285f3acef2daa34007"
+    in_subdir = true
+
+    autoupdate.strategy = "latest_github_commit"
+    autoupdate.upstream = "https://github.com/mrmikosu/go-mappe"
+
+    [resources.system_user]
+
+    [resources.install_dir]
+
+    [resources.data_dir]
+
+    [resources.permissions]
+    main.url = "/"
+    main.auth_header = false
+    main.protected = true
+
+    [resources.ports]
+    main.default = 8080
+
+    [resources.go]
+    version = "1.22"
+
+    [resources.nodejs]
+    version = "20"

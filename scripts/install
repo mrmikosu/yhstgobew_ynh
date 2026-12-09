@@ -1,0 +1,107 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# VALIDATE ADMIN ARGS
+#=================================================
+
+admin_email="$(echo "${admin_email:-}" | tr '[:upper:]' '[:lower:]' | xargs)"
+admin_password="${admin_password:-}"
+admin_name="${admin_name:-Admin}"
+
+if [[ ! "$admin_email" =~ @ ]]; then
+    ynh_die "admin_email must be a valid email address"
+fi
+if [ "${#admin_password}" -lt 16 ] || [ "${#admin_password}" -gt 72 ]; then
+    ynh_die "admin_password must be between 16 and 72 characters"
+fi
+if [ -z "$admin_name" ]; then
+    ynh_die "admin_name is required"
+fi
+
+# Persist non-secret admin identity (password is NEVER saved as a setting)
+ynh_app_setting_set --key=admin_email --value="$admin_email"
+ynh_app_setting_set --key=admin_name --value="$admin_name"
+
+path="/"
+ynh_app_setting_set --key=path --value="$path"
+
+session_secret="$(ynh_string_random --length=64)"
+token_pepper="$(ynh_string_random --length=64)"
+ynh_app_setting_set --key=session_secret --value="$session_secret"
+ynh_app_setting_set --key=token_pepper --value="$token_pepper"
+
+app_url="https://$domain"
+ynh_app_setting_set --key=app_url --value="$app_url"
+
+#=================================================
+# DOWNLOAD, CHECK AND UNPACK SOURCE
+#=================================================
+ynh_script_progression "Setting up source files..."
+
+ynh_setup_source --dest_dir="$install_dir"
+normalize_go_mappe_source
+
+chmod -R o-rwx "$install_dir"
+chown -R "$app:$app" "$install_dir"
+
+#=================================================
+# BUILD APPLICATION
+#=================================================
+
+build_mappenwerk
+
+#=================================================
+# APP INITIAL CONFIGURATION
+#=================================================
+ynh_script_progression "Adding $app's configuration..."
+
+mkdir -p "$data_dir/uploads"
+chown -R "$app:$app" "$data_dir"
+chmod -R u=rwX,g=rX,o= "$data_dir"
+
+write_app_env
+
+#=================================================
+# BOOTSTRAP ADMIN ACCOUNT
+#=================================================
+ynh_script_progression "Creating the first admin account..."
+
+ynh_exec_as_app \
+    env \
+    SESSION_SECRET="$session_secret" \
+    TOKEN_PEPPER="$token_pepper" \
+    APP_URL="$app_url" \
+    MAPPENWERK_ADMIN_PASSWORD="$admin_password" \
+    "$install_dir/mappenwerk" \
+    -data "$data_dir" \
+    -bootstrap-admin "$admin_email"
+
+unset admin_password
+
+#=================================================
+# SYSTEM CONFIGURATION
+#=================================================
+ynh_script_progression "Adding system configurations related to $app..."
+
+ynh_config_add_nginx
+ynh_config_add_systemd
+
+yunohost service add "$app" --description="Mappenwerk Bewerberportal" --log="/var/log/$app/$app.log"
+
+ynh_config_add_logrotate
+
+#=================================================
+# START SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Starting $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="start" --wait_until="listening on" --log_path="systemd" --timeout=60
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_script_progression "Installation of $app completed — login at https://$domain/login with $admin_email"
