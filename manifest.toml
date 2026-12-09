@@ -8,7 +8,7 @@ description.en = "Job application portfolio with QR print cards and proof tracki
 description.de = "Bewerbungsmappe mit QR-Druckkarten und Nachweisverwaltung"
 description.fr = "Portfolio de candidature avec cartes QR et suivi des justificatifs"
 
-version = "0.1.0~ynh4"
+version = "0.1.0~ynh5"
 
 maintainers = ["mrmikosu"]
 

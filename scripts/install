@@ -73,7 +73,10 @@ write_app_env
 #=================================================
 ynh_script_progression "Creating the first admin account..."
 
-ynh_exec_as_app \
+# Previous failed installs may leave a non-empty SQLite DB in data_dir.
+# In that case skip bootstrap instead of aborting the whole install.
+bootstrap_log="$(mktemp)"
+if ynh_exec_as_app \
     env \
     SESSION_SECRET="$session_secret" \
     TOKEN_PEPPER="$token_pepper" \
@@ -81,7 +84,17 @@ ynh_exec_as_app \
     MAPPENWERK_ADMIN_PASSWORD="$admin_password" \
     "$install_dir/mappenwerk" \
     -data "$data_dir" \
-    -bootstrap-admin "$admin_email"
+    -bootstrap-admin "$admin_email" >"$bootstrap_log" 2>&1
+then
+    ynh_print_info "Admin account created."
+elif grep -qi "leere Kontotabelle\|empty" "$bootstrap_log"; then
+    ynh_print_warn "Existing data_dir already has users — bootstrap skipped. Login with the previously created admin account, or purge /home/yunohost.app/$app and reinstall for a fresh DB."
+else
+    cat "$bootstrap_log" >&2
+    rm -f "$bootstrap_log"
+    ynh_die "Admin bootstrap failed."
+fi
+rm -f "$bootstrap_log"
 
 unset admin_password
 
