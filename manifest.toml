@@ -8,7 +8,7 @@ description.en = "Job application portfolio with QR print cards and proof tracki
 description.de = "Bewerbungsmappe mit QR-Druckkarten und Nachweisverwaltung"
 description.fr = "Portfolio de candidature avec cartes QR et suivi des justificatifs"
 
-version = "0.1.0~ynh2"
+version = "0.1.0~ynh3"
 
 maintainers = ["mrmikosu"]
 
@@ -55,8 +55,8 @@ ram.runtime = "150M"
     [install.admin_password]
     ask.en = "Admin password"
     ask.de = "Admin-Passwort"
-    help.en = "Must be 12–72 characters. Not stored in YunoHost settings — only hashed in the app database."
-    help.de = "Muss 12–72 Zeichen lang sein. Wird nicht in YunoHost-Settings gespeichert — nur gehasht in der App-Datenbank."
+    help.en = "Must be 12–72 characters. Do not use the upstream demo password. Not stored in YunoHost settings."
+    help.de = "Muss 12–72 Zeichen lang sein. Nicht das Demo-Passwort verwenden. Wird nicht in YunoHost-Settings gespeichert."
     type = "password"
 
     [install.admin_name]
@@ -68,8 +68,8 @@ ram.runtime = "150M"
 
 [resources]
     [resources.sources.main]
-    url = "https://github.com/mrmikosu/go-mappe/archive/ab73fd9b7da2b9ebba2c2c51c221254732da5cc5.tar.gz"
-    sha256 = "e1ae782267f89f39f6a44049697f36d6ffa8b44b156937e160a88a114a361b3d"
+    url = "https://github.com/mrmikosu/go-mappe/archive/0f85435aa3adcfab3247d5eb64dd8d2cbdfed405.tar.gz"
+    sha256 = "6fd4a1378fb73dbc88fd198c21a5a835fdd0bcd95e1d5e40b0a95f06d57ad908"
     in_subdir = true
 
     autoupdate.strategy = "latest_github_commit"

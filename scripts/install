@@ -17,6 +17,10 @@ fi
 if [ "${#admin_password}" -lt 12 ] || [ "${#admin_password}" -gt 72 ]; then
     ynh_die "admin_password must be between 12 and 72 characters"
 fi
+# Reject the well-known upstream demo password (seed.Password in go-mappe).
+if [ "$admin_password" = "Wollgramm2026!" ]; then
+    ynh_die "Dieses Passwort ist das Demo-Passwort und nicht erlaubt. Bitte ein anderes wählen (12–72 Zeichen)."
+fi
 if [ -z "$admin_name" ]; then
     ynh_die "admin_name is required"
 fi
