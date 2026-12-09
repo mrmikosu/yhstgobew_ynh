@@ -9,7 +9,7 @@ sudo yunohost app install https://github.com/mrmikosu/yhstgobew_ynh --debug
 ## Hinweise
 
 - Eigene Subdomain, Installation an der Domainwurzel
-- Admin-Passwort: 16–72 Zeichen
+- Admin-Passwort: 12–72 Zeichen
 - SQLite + Uploads unter `/home/yunohost.app/<app>/`
 - Binary + `.env` unter `/var/www/<app>/`
 - `SESSION_SECRET` und `TOKEN_PEPPER` nicht verlieren

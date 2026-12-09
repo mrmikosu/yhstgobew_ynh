@@ -19,5 +19,5 @@ sudo yunohost app upgrade mappenwerk -u https://github.com/mrmikosu/yhstgobew_yn
 ## Anforderungen
 
 - Subdomain an der URL-Wurzel (kein Unterpfad)
-- Admin-Passwort 16–72 Zeichen
+- Admin-Passwort 12–72 Zeichen
 - Build: Go 1.22 + Node.js 20 (stellt das Paket bereit)
